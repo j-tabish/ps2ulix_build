@@ -6,10 +6,13 @@ Built with C# / .NET 9 and Avalonia. MIT licensed.
 
 > **Status:** early. All features work in automated tests, but nothing has been tried on a real PS2 with OPL yet. Back up your drive before using it on a real game library.
 
+![PS2Ulix drive screen: a USB drive's PS2 games as floating cases, with search, Add game, Covers, Check and Rebuild](docs/screenshots/drive.png)
+
 ---
 
 ## Contents
 
+- [Screenshots](#screenshots)
 - [Features](#features)
 - [Why PS2Ulix instead of USBUtil?](#why-ps2ulix-instead-of-usbutil)
 - [Getting started](#getting-started)
@@ -23,9 +26,23 @@ Built with C# / .NET 9 and Avalonia. MIT licensed.
 
 ---
 
+## Screenshots
+
+|                                                                                                                                   |                                                                                                         |
+| --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| ![Boot screen with the PS2Ulix title over a swirl of light](docs/screenshots/boot.png)                                            | ![Browser screen listing a USB drive and two hard disks](docs/screenshots/browser.png)                  |
+| **Boot screen**, skippable with a click or any key                                                                                | **Browser**: drives appear by themselves when plugged in                                                |
+| ![Game screen for Grand Theft Auto: San Andreas with OPL settings, convert, rename, export and delete](docs/screenshots/game.png) | ![OPL settings list with compatibility modes, DMA mode and memory cards](docs/screenshots/settings.png) |
+| **Game screen**: everything you can do with one game                                                                              | **OPL settings** per game, saved to `CFG/<ID>.cfg`                                                      |
+| ![Add game dialog with name, format choice and disc type](docs/screenshots/add-game.png)                                          | ![Copy progress with speed and time left](docs/screenshots/copying.png)                                 |
+| **Add game**: pick UL, ISO or ZSO                                                                                                 | **Copying** with speed and time left                                                                    |
+
+Games without downloaded cover art show a drawn disc; in your own library, **Covers** fills in the box art from the OPL art database.
+
 ## Features
 
 ### Game library
+
 - **Add PS2 games from ISO or ZSO** to a USB drive. The game ID (e.g. `SLUS_209.46`) is read from the disc's `SYSTEM.CNF`, and CD vs DVD is detected automatically.
 - **UL format (USBExtreme / USBAdvance):** splits games into 1 GiB parts, so DVDs bigger than 4 GB fit on **FAT32**.
 - **ISO and ZSO mode:** one file per game in `CD/` or `DVD/`, with optional **ZSO compression** (OPL's LZ4 format).
@@ -33,15 +50,18 @@ Built with C# / .NET 9 and Avalonia. MIT licensed.
 - **Rename, delete and export** games back to a plain `.iso`.
 
 ### Drive maintenance
+
 - **Check a USB drive for problems:** missing or wrong-size parts, corrupt `ul.cfg` records, duplicates, game ID mismatches and orphaned files.
 - **Rebuild a lost or corrupt `ul.cfg`** from the part files on the drive. Saves a backup first and has a dry-run preview.
 - **Safe writes:** `ul.cfg` is written to a temporary file and then swapped in. Cancelled or failed copies leave nothing half-written.
 
 ### OPL extras
+
 - **Cover art downloader:** saves `ART/<GAME_ID>_COV.png` (plus back cover, disc label and logo if you want them) from a public mirror of the OPL Manager art database.
 - **Per-game OPL settings** (`CFG/<GAME_ID>.cfg`): compatibility modes 1–6, DMA mode, virtual memory cards and alternative startup. Settings PS2Ulix doesn't know about are kept.
 
 ### Two ways to use it
+
 - **Desktop app** in the style of the PS2 system browser: a start-up scene with rising towers, floating game cases, pad-button hints and keyboard control.
 - **Command-line tool** (`ps2ulix`) for scripts and batch jobs.
 
@@ -58,6 +78,7 @@ USBUtil 2.0 was the standard tool for preparing USB games for USBAdvance and OPL
 ## Getting started
 
 ### Requirements
+
 - [.NET 9 SDK](https://dotnet.microsoft.com/download)
 - A USB drive formatted as **FAT32** (or exFAT for newer OPL versions)
 - PS2 game images you own, as `.iso` (2048-byte sectors) or `.zso`
@@ -88,15 +109,15 @@ dotnet run --project src/Ps2Ulix.Gui
 
 You can also **drag and drop** `.iso` / `.zso` files onto the window to add them.
 
-| Key | Pad button | Action |
-| --- | --- | --- |
-| Enter | × | Open / confirm |
-| Esc, Backspace | △ | Back / cancel |
-| Space | □ | Options (open folder on the Browser screen) |
-| Arrow keys | D-pad | Move the highlight |
-| F2 / Del | | Rename / delete the selected game |
-| F5 | | Refresh drives |
-| Ctrl+O | | Add a game |
+| Key            | Pad button | Action                                      |
+| -------------- | ---------- | ------------------------------------------- |
+| Enter          | ×          | Open / confirm                              |
+| Esc, Backspace | △          | Back / cancel                               |
+| Space          | □          | Options (open folder on the Browser screen) |
+| Arrow keys     | D-pad      | Move the highlight                          |
+| F2 / Del       |            | Rename / delete the selected game           |
+| F5             |            | Refresh drives                              |
+| Ctrl+O         |            | Add a game                                  |
 
 ## Command-line tool
 
@@ -104,21 +125,21 @@ You can also **drag and drop** `.iso` / `.zso` files onto the window to add them
 dotnet run --project src/Ps2Ulix.Cli -- <command> [arguments]
 ```
 
-| Command | What it does |
-| --- | --- |
-| `info <iso\|zso>` | Show game ID, CD/DVD, volume name and size |
-| `list <drive>` | List all games (UL, ISO and ZSO) on a drive |
-| `add <drive> <iso\|zso> [--name N] [--cd\|--dvd] [--iso\|--zso]` | Add a game; UL format by default |
-| `join <drive> <game> <out.iso>` | Export a UL game back to one ISO |
-| `rename <drive> <game> <new-name>` | Rename a game (UL part files are renamed too) |
-| `delete <drive> <game>` | Delete a game |
-| `convert <drive> <game> --to ul\|iso\|zso [--move]` | Convert between formats |
-| `check <drive>` | Check the drive; exit code 3 if errors are found |
-| `rebuild <drive> [--dry-run]` | Rebuild `ul.cfg` from the part files |
-| `compress <in.iso> <out.zso>` | Compress an ISO to ZSO |
-| `decompress <in.zso> <out.iso>` | Expand a ZSO back to ISO |
-| `art <drive> [<game>] [--all] [--force]` | Download cover art |
-| `config <drive> <game> [--compat 1,3,4\|none] [--dma 0-7] [--vmc0 N] [--vmc1 N] [--alt-startup ID]` | Show or change per-game OPL settings |
+| Command                                                                                             | What it does                                     |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `info <iso\|zso>`                                                                                   | Show game ID, CD/DVD, volume name and size       |
+| `list <drive>`                                                                                      | List all games (UL, ISO and ZSO) on a drive      |
+| `add <drive> <iso\|zso> [--name N] [--cd\|--dvd] [--iso\|--zso]`                                    | Add a game; UL format by default                 |
+| `join <drive> <game> <out.iso>`                                                                     | Export a UL game back to one ISO                 |
+| `rename <drive> <game> <new-name>`                                                                  | Rename a game (UL part files are renamed too)    |
+| `delete <drive> <game>`                                                                             | Delete a game                                    |
+| `convert <drive> <game> --to ul\|iso\|zso [--move]`                                                 | Convert between formats                          |
+| `check <drive>`                                                                                     | Check the drive; exit code 3 if errors are found |
+| `rebuild <drive> [--dry-run]`                                                                       | Rebuild `ul.cfg` from the part files             |
+| `compress <in.iso> <out.zso>`                                                                       | Compress an ISO to ZSO                           |
+| `decompress <in.zso> <out.iso>`                                                                     | Expand a ZSO back to ISO                         |
+| `art <drive> [<game>] [--all] [--force]`                                                            | Download cover art                               |
+| `config <drive> <game> [--compat 1,3,4\|none] [--dma 0-7] [--vmc0 N] [--vmc1 N] [--alt-startup ID]` | Show or change per-game OPL settings             |
 
 `<game>` is the exact game name or its game ID. Example:
 
@@ -128,13 +149,13 @@ dotnet run --project src/Ps2Ulix.Cli -- add E:\ "Okami.iso" --zso
 
 ## Supported formats
 
-| Format | Where on the drive | Notes |
-| --- | --- | --- |
-| **UL / USBExtreme** | `ul.<CRC>.<GAME_ID>.<part>` + `ul.cfg` in the root | Works on FAT32 for any game size. Compatible with USBUtil and OPL. |
-| **ISO** | `CD/<name>.iso`, `DVD/<name>.iso` | Over 4 GiB needs exFAT (or use UL/ZSO). Old-style `SLUS_123.45.Name.iso` names are read too. |
-| **ZSO** | `CD/<name>.zso`, `DVD/<name>.zso` | LZ4-compressed, 2048-byte blocks, as read by OPL. |
-| **Cover art** | `ART/<GAME_ID>_COV.png` (+ `_COV2`, `_LAB`, `_LGO`) | Same naming OPL Manager uses. |
-| **OPL game settings** | `CFG/<GAME_ID>.cfg` | Plain `key=value` text, as written by OPL. |
+| Format                | Where on the drive                                  | Notes                                                                                        |
+| --------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **UL / USBExtreme**   | `ul.<CRC>.<GAME_ID>.<part>` + `ul.cfg` in the root  | Works on FAT32 for any game size. Compatible with USBUtil and OPL.                           |
+| **ISO**               | `CD/<name>.iso`, `DVD/<name>.iso`                   | Over 4 GiB needs exFAT (or use UL/ZSO). Old-style `SLUS_123.45.Name.iso` names are read too. |
+| **ZSO**               | `CD/<name>.zso`, `DVD/<name>.zso`                   | LZ4-compressed, 2048-byte blocks, as read by OPL.                                            |
+| **Cover art**         | `ART/<GAME_ID>_COV.png` (+ `_COV2`, `_LAB`, `_LGO`) | Same naming OPL Manager uses.                                                                |
+| **OPL game settings** | `CFG/<GAME_ID>.cfg`                                 | Plain `key=value` text, as written by OPL.                                                   |
 
 Raw `.bin` / 2352-byte sector images and PS1 discs are not supported.
 
@@ -147,6 +168,7 @@ PS2Ulix follows the formats in the [Open PS2 Loader source code](https://github.
 - **ZSO** files are a 24-byte header, a block index and LZ4-compressed 2048-byte blocks.
 
 The code is split into:
+
 - `src/Ps2Ulix.Core`: all the format and file logic, with no UI
 - `src/Ps2Ulix.Cli`: the `ps2ulix` command-line tool
 - `src/Ps2Ulix.Gui`: the Avalonia desktop app
@@ -179,6 +201,12 @@ dotnet test
 ```
 
 The tests cover the `ul.cfg` format, the name hash, ISO reading, ZSO round trips, drive checks and rebuilds, and the app's screens (rendered without a window).
+
+To regenerate the README screenshots (Windows; game files are created sparse, so they take no real disk space):
+
+```bash
+PS2ULIX_README_SHOTS=docs/screenshots dotnet test tests/Ps2Ulix.Gui.Tests --filter ReadmeScreenshots
+```
 
 ## Credits and legal
 
