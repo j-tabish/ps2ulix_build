@@ -42,7 +42,7 @@ jobs:
 
       - name: Publish Desktop App
         run: >
-          dotnet publish src/Ps2Ulix.Desktop/Ps2Ulix.Desktop.csproj
+          dotnet publish src/Ps2Ulix.Gui/Ps2Ulix.Gui.csproj
           -c Release
           -r ${{ inputs.rid }}
           --self-contained ${{ inputs.self_contained }}
@@ -51,6 +51,6 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Ps2Ulix.Desktop-${{ inputs.rid }}
+          name: Ps2Ulix.Gui-${{ inputs.rid }}
           path: ./publish/**
           if-no-files-found: error
