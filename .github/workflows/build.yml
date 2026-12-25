@@ -12,9 +12,9 @@ jobs:
         with:
           dotnet-version: '9.0.x'
 
-      - run: dotnet build
+      - run: dotnet build src/Ps2Ulix.Desktop/Ps2Ulix.Desktop.csproj --configuration Debug
 
       - uses: actions/upload-artifact@v4
         with:
           name: ps2ulix-build
-          path: ./bin/Debug/net9.0/
+          path: src/Ps2Ulix.Desktop/bin/Debug/net9.0/
