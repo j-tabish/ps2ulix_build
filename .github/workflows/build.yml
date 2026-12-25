@@ -1,20 +1,56 @@
-name: Build PS2Ulix
+name: Build Ps2Ulix Desktop
 
-on: [workflow_dispatch]
+on:
+  workflow_dispatch:
+    inputs:
+      rid:
+        description: "Target Runtime Identifier"
+        required: true
+        default: "win-x64"
+        type: choice
+        options:
+          - win-x64
+          - linux-x64
+          - osx-arm64
+          - osx-x64
+      self_contained:
+        description: "Bundle .NET runtime (larger file, no SDK needed)"
+        required: true
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+
+permissions:
+  contents: read
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ${{ startsWith(inputs.rid, 'win-') && 'windows-latest' || startsWith(inputs.rid, 'linux-') && 'ubuntu-latest' || 'macos-latest' }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-dotnet@v4
+      - name: Setup .NET 9 SDK
+        uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '9.0.x'
+          dotnet-version: "9.0.x"
 
-      - run: dotnet build src/Ps2Ulix.Desktop/Ps2Ulix.Desktop.csproj --configuration Debug
+      - name: Restore dependencies
+        run: dotnet restore Ps2Ulix.sln
 
-      - uses: actions/upload-artifact@v4
+      - name: Publish Desktop App
+        run: >
+          dotnet publish src/Ps2Ulix.Desktop/Ps2Ulix.Desktop.csproj
+          -c Release
+          -r ${{ inputs.rid }}
+          --self-contained ${{ inputs.self_contained }}
+          -o ./publish
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: ps2ulix-build
-          path: src/Ps2Ulix.Desktop/bin/Debug/net9.0/
+          name: Ps2Ulix.Desktop-${{ inputs.rid }}
+          path: ./publish/**
+          if-no-files-found: error
